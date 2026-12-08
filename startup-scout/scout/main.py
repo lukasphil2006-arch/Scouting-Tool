@@ -44,7 +44,10 @@ def main(argv=None):
     recheck_domains = set()
     if args.recheck:
         rows = list(master["startups"].values()) + list(master["review"].values())
-        candidates = [{"url": r["url"], "source": r.get("quelle") or "Gesamtliste", "name_hint": ""} for r in rows if r.get("url")]
+        strict_src = {e["name"] for grp in cfg.get("sources", {}).values() if isinstance(grp, list)
+                      for e in grp if isinstance(e, dict) and e.get("streng")}
+        candidates = [{"url": r["url"], "source": r.get("quelle") or "Gesamtliste", "name_hint": "",
+                       "strict": (r.get("quelle") or "").split(" [")[0] in strict_src} for r in rows if r.get("url")]
         recheck_domains = {r["domain"] for r in rows}
         state["seen"] = {d: v for d, v in state["seen"].items() if d not in recheck_domains}
         print(f"Neu-Prüfung: {len(candidates)} Einträge aus der Gesamtliste")
