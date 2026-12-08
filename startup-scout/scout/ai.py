@@ -86,7 +86,7 @@ class Checker:
     def _post(self, messages):
         headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"}
         err = ""
-        for attempt in range(6):
+        for attempt in range(6 + 2 * len(self.models)):
             body = {"model": self.model, "messages": messages, "temperature": 0.1,
                     "response_format": {"type": "json_object"}}
             time.sleep(self.delay)
@@ -116,7 +116,14 @@ class Checker:
                 wait = float(r.headers.get("retry-after", 0)) or 15 * (attempt + 1)
             except ValueError:
                 wait = 15 * (attempt + 1)
-            if wait > 120:
+            daily = wait > 120 or "per day" in low or "(tpd)" in low or "(rpd)" in low
+            if daily and len(self.models) > 1:
+                # Groq-Limits gelten pro Modell: beim nächsten Modell der Liste weitermachen
+                print(f"Tageslimit für {self.model} erreicht, weiter mit {self.models[1]}")
+                self.models.pop(0)
+                self.model = self.models[0]
+                continue
+            if daily:
                 raise AIUnavailable(f"Tageslimit erreicht ({err})")
             time.sleep(wait)
         raise AIUnavailable(err)

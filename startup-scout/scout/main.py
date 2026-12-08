@@ -106,6 +106,7 @@ def main(argv=None):
     if checker.enabled and pending:
         print(f"KI-Prüfung für {len(pending)} vorgefilterte Kandidaten ({checker.model}) …")
         for r, verdict in zip(pending, checker.check(pending)):
+            r["ai_checked"] = verdict is not None
             ai.apply(r, verdict, cfg, today.year)
             r["region"] = scoring.classify_region(r.get("plz", ""), cfg["regions"], r.get("country", ""))["name"]
             if verdict is not None:
@@ -132,6 +133,16 @@ def main(argv=None):
     # 3) Gesamtliste (Backup) fortschreiben
     retention = run.get("master_retention_days", run["retention_days"])
     dropped = ms.purge(master, today, retention)
+    if recheck_domains and checker.enabled:
+        # Neu-Prüfung, aber die KI ist ausgefallen (z. B. Tageslimit): ungeprüfte Einträge bleiben wie sie waren,
+        # damit gute KI-Ergebnisse aus früheren Läufen nicht durch reine Regel-Ergebnisse ersetzt werden
+        unchecked = {r["domain"] for r in pending if not r.get("ai_checked")}
+        if unchecked:
+            print(f"Neu-Prüfung: {len(unchecked)} Einträge ohne KI-Ergebnis bleiben unverändert in der Gesamtliste")
+        recheck_domains -= unchecked
+        focus = [r for r in focus if r["domain"] not in unchecked]
+        other = [r for r in other if r["domain"] not in unchecked]
+        review = [r for r in review if r["domain"] not in unchecked]
     if recheck_domains:  # was jetzt kein Startup mehr ist, fliegt aus der Gesamtliste
         keep = {r["domain"] for r in focus + other + review}
         removed = [d for d in recheck_domains if d not in keep]

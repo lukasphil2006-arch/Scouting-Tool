@@ -602,7 +602,7 @@
   },
   "ar-giri.com": {
    "first_seen": "2026-12-08",
-   "status": "review"
+   "status": "delivered"
   },
   "arcadynamics.space": {
    "first_seen": "2026-12-01",
@@ -798,7 +798,7 @@
   },
   "attdevices.com": {
    "first_seen": "2026-12-08",
-   "status": "delivered"
+   "status": "review"
   },
   "attestis.com": {
    "first_seen": "2026-11-25",
@@ -810,7 +810,8 @@
   },
   "auditone.io": {
    "first_seen": "2026-12-08",
-   "status": "review"
+   "reason": "KI: kein Startup – Kein Hinweis auf junges Unternehmen",
+   "status": "rejected"
   },
   "augmentedcampus.de": {
    "first_seen": "2026-11-25",
@@ -1142,7 +1143,7 @@
   },
   "botasys.com": {
    "first_seen": "2026-12-08",
-   "status": "review"
+   "status": "delivered"
   },
   "botronics.be": {
    "first_seen": "2026-11-25",
@@ -1154,7 +1155,7 @@
   },
   "bound4blue.com": {
    "first_seen": "2026-12-08",
-   "status": "review"
+   "status": "delivered"
   },
   "bradford-space.com": {
    "first_seen": "2026-11-25",
@@ -1170,7 +1171,7 @@
   },
   "broadbit.com": {
    "first_seen": "2026-12-08",
-   "status": "review"
+   "status": "delivered"
   },
   "brondell.com": {
    "first_seen": "2026-12-01",
@@ -1422,7 +1423,7 @@
   },
   "chirplight.ch": {
    "first_seen": "2026-12-08",
-   "status": "review"
+   "status": "delivered"
   },
   "christianemichulitz.com": {
    "first_seen": "2026-11-25",
@@ -1670,7 +1671,7 @@
   },
   "cybele.space": {
    "first_seen": "2026-12-08",
-   "status": "review"
+   "status": "delivered"
   },
   "cyclebee.app": {
    "first_seen": "2026-11-25",
@@ -2115,7 +2116,8 @@
   },
   "elfys.fi": {
    "first_seen": "2026-12-08",
-   "status": "delivered"
+   "reason": "KI: kein Startup – Keine Angaben zu Gründungsjahr oder Finanzierungsrunde, daher Startup-Status unsicher.",
+   "status": "rejected"
   },
   "elysium-industries.com": {
    "first_seen": "2026-12-01",
@@ -2171,7 +2173,8 @@
   },
   "enantios.com": {
    "first_seen": "2026-12-08",
-   "status": "delivered"
+   "reason": "KI: kein Startup – Kein Hinweis auf junges Unternehmen",
+   "status": "rejected"
   },
   "enari.eu": {
    "first_seen": "2026-12-01",
@@ -3309,7 +3312,8 @@
   },
   "rapidpipeline.com": {
    "first_seen": "2026-12-08",
-   "status": "delivered"
+   "reason": "KI: kein Startup – Etabliertes SaaS‑Unternehmen für CAD‑zu‑3D‑Twin‑Umwandlung, keine eigene Kern‑Innovation.",
+   "status": "rejected"
   },
   "raptormaps.com": {
    "first_seen": "2026-11-25",
@@ -3618,7 +3622,8 @@
   },
   "surflabx.com": {
    "first_seen": "2026-12-08",
-   "status": "delivered"
+   "reason": "KI: kein Startup – Bietet Testdienstleistungen, kein Hinweis auf junges Unternehmen oder eigene Technologie.",
+   "status": "rejected"
   },
   "survey.typeform.com": {
    "first_seen": "2026-11-25",
