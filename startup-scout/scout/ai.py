@@ -35,7 +35,11 @@ Deeptech = eigene wissenschaftlich-technische Innovation (Materialien, Photonik,
   (Greentech) oder gesellschaftlicher Nutzen (Impact).
 Phase nur nach klaren Belegen im Text: Idee / Gründung = in Gründung, Gründungsstipendium (z. B. EXIST), noch kein Produkt;
   Pre-Seed / Prototyp = Prototyp, MVP, Pilotkunden, Pre-Seed-Runde; Seed = Seed-Runde, erstes Produkt am Markt mit Kunden;
-  Wachstum = Series A oder später, Skalierung mit vielen Kunden. Pläne ("wir wollen …") sind kein Beleg. Sonst "unbekannt".
+  Wachstum = NUR wenn eine Series-A-, Series-B- oder spätere Finanzierungsrunde ausdrücklich genannt wird.
+  Kunden, Referenzen, internationale Ausrichtung oder Wörter wie "Skalierung"/"Wachstum" reichen dafür NICHT:
+  ein Produkt am Markt mit Kunden ohne genannte Series-Runde ist "Seed".
+  Pläne ("wir wollen …") sind kein Beleg. Im Zweifel die frühere Phase wählen oder "unbekannt".
+  Gründungsjahr auch aus Formulierungen wie "seit 2015", "founded in 2015", "© 2015–…" oder Jubiläen ablesen.
 Etablierte Firma statt Startup (ist_startup false oder höchstens "niedrig"): erkennbar älter als 10 Jahre, deutlich mehr als
   50 Mitarbeitende, mehrere internationale Standorte, Series B oder später, Konzernbeteiligung/Übernahme, lange Produkthistorie.
 Erfinde nichts: wenn etwas nicht im Text steht, leer lassen bzw. null."""
