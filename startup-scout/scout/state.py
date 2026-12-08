@@ -25,5 +25,8 @@ def purge(state: dict, today: dt.date, retention_days: int) -> int:
     return len(old)
 
 
-def mark(state: dict, domain: str, status: str, today: dt.date):
-    state["seen"][domain] = {"first_seen": today.isoformat(), "status": status}
+def mark(state: dict, domain: str, status: str, today: dt.date, reason: str = ""):
+    entry = {"first_seen": today.isoformat(), "status": status}
+    if reason:  # warum aussortiert (Regel oder KI) – nur Firmenbewertung, keine personenbezogenen Daten
+        entry["reason"] = reason[:160]
+    state["seen"][domain] = entry

@@ -26,9 +26,18 @@ Antworte ausschließlich mit JSON im Format {"results": [...]}, ein Objekt pro F
   "kategorie": "Greentech", "Impact", "Deeptech" oder "Weitere",
   "land": Land des Firmensitzes auf Deutsch oder "" wenn unklar,
   "stadt": Stadt des Firmensitzes oder "" wenn unklar,
-  "gruendungsjahr": Zahl oder null, wenn nicht erkennbar.
+  "gruendungsjahr": Zahl oder null, wenn nicht erkennbar,
+  "phase": "Idee / Gründung", "Pre-Seed / Prototyp", "Seed", "Wachstum" oder "unbekannt".
 Greentech = Klima, Energie, Kreislaufwirtschaft, Umwelt. Impact = gesellschaftlicher/sozialer Mehrwert als Kern.
-Deeptech = wissenschaftlich-technische Innovation (Materialien, Photonik, Quanten, Biotech, Robotik, Raumfahrt …).
+Deeptech = eigene wissenschaftlich-technische Innovation (Materialien, Photonik, Quanten, Biotech, Robotik, Raumfahrt,
+  neue Hardware/Sensorik …). Reine Software-, KI- oder SaaS-Anwendungen (z. B. für Finanzen, Recruiting, Vertrieb,
+  Verwaltung) ohne eigene Forschungstechnologie sind NICHT Deeptech, sondern "Weitere" – außer ihr Kern ist Klima/Umwelt
+  (Greentech) oder gesellschaftlicher Nutzen (Impact).
+Phase nur nach klaren Belegen im Text: Idee / Gründung = in Gründung, Gründungsstipendium (z. B. EXIST), noch kein Produkt;
+  Pre-Seed / Prototyp = Prototyp, MVP, Pilotkunden, Pre-Seed-Runde; Seed = Seed-Runde, erstes Produkt am Markt mit Kunden;
+  Wachstum = Series A oder später, Skalierung mit vielen Kunden. Pläne ("wir wollen …") sind kein Beleg. Sonst "unbekannt".
+Etablierte Firma statt Startup (ist_startup false oder höchstens "niedrig"): erkennbar älter als 10 Jahre, deutlich mehr als
+  50 Mitarbeitende, mehrere internationale Standorte, Series B oder später, Konzernbeteiligung/Übernahme, lange Produkthistorie.
 Erfinde nichts: wenn etwas nicht im Text steht, leer lassen bzw. null."""
 
 
@@ -177,6 +186,24 @@ def apply(info: dict, r: dict, cfg: dict, this_year: int):
     yr = r.get("gruendungsjahr")
     if isinstance(yr, int) and 1900 <= yr <= this_year and not info.get("founded"):
         info["founded"] = yr
+        info["age"] = this_year - yr
+        flt = cfg["filters"]
+        if yr < flt["founded_from"] or info["age"] > flt["max_age_years"]:
+            info["reject_reason"] = f"zu alt (KI: gegründet {yr})"
+            info["bucket"] = None
+            return
+        info["warum"] = " · ".join([f"gegründet {yr}"] + [w for w in (info.get("warum") or "").split(" · ") if w])
+
+    # Phase: belegte KI-Phase hat Vorrang vor dem Stichwort-Treffer
+    ph = str(r.get("phase") or "").strip()
+    phases = [p["name"] for p in cfg["phases"]]
+    if a.get("trust_phase", True) and ph in phases and ph != info.get("phase"):
+        bonus = cfg.get("phase_bonus", {})
+        old = info.get("phase") or "unbekannt"
+        info["score"] = (info.get("score") or 0) - bonus.get(old, 0) + bonus.get(ph, 0)
+        info["warum"] = " · ".join([ph if w == old else w for w in (info.get("warum") or "").split(" · ") if w]
+                                   + ([] if old != "unbekannt" else [ph]))
+        info["phase"] = ph
     kat = str(r.get("kategorie") or "").strip().lower()
     if kat in cfg["focus_themes"]:
         info["ai_category"] = kat
@@ -194,7 +221,10 @@ def apply(info: dict, r: dict, cfg: dict, this_year: int):
         if info["bucket"] in ("focus", "other"):
             info["review_of"], info["bucket"] = info["bucket"], "review"
         return
-    if is_startup and sure in ("hoch", "mittel") and info["bucket"] == "review" and a.get("confirm_review", True):
+    # Quelle mischt Startups und etablierte Firmen (streng: true) und auch die KI fand kein Gründungsjahr -> bleibt zum Prüfen
+    strict_open = info.get("strict") and not info.get("founded")
+    if is_startup and sure in ("hoch", "mittel") and info["bucket"] == "review" and a.get("confirm_review", True) \
+            and not strict_open:
         # KI bestätigt einen Grenzfall der Regeln -> doch in die Liste
         info["bucket"] = info.get("review_of") or "other"
         info["review_notes"] = ""

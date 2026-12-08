@@ -5,7 +5,7 @@ import os
 
 import yaml
 
-from . import ai, enrich, mailer, output, report, scoring, sources
+from . import ai, alumni, enrich, mailer, output, report, scoring, sources
 from . import master as ms
 from . import state as st
 from .net import Fetcher, domain_of, host_only
@@ -37,6 +37,7 @@ def main(argv=None):
     purged = st.purge(state, today, run["retention_days"])
     blocked = load_blocklist(run["blocklist_file"])
     print(f"Merkzettel: {len(state['seen'])} Einträge ({purged} wegen Löschfrist entfernt), Sperrliste: {len(blocked)}")
+    al_domains, al_names, al_status = alumni.load(fetcher, cfg)
 
     master_path = run.get("master_file", "data/gesamtliste.xlsx")
     master = ms.load(master_path)
@@ -61,6 +62,9 @@ def main(argv=None):
             continue
         seen_now.add(d)
         if any(h == b or h.endswith("." + b) for b in blocked):
+            continue
+        if alumni.matches(d, c.get("name_hint", ""), al_domains, al_names):
+            st.mark(state, d, "rejected", today, "war schon bei uns (ZEBRA-Programm)")
             continue
         todo.append(c)
     # reihum über die Quellen verteilen, damit eine große Quelle nicht alle anderen verdrängt
@@ -104,6 +108,12 @@ def main(argv=None):
             if verdict is not None:
                 print(f"  {r['name'][:30]:30} -> {r['bucket'] or 'raus'}  {r.get('ai_note', '')[:80]}")
 
+    # 2c) Startups, die schon bei uns waren, auch über den (jetzt bereinigten) Namen erkennen
+    for r in results:
+        if r["bucket"] and alumni.matches(r["domain"], r.get("name", ""), al_domains, al_names):
+            r["bucket"], r["reject_reason"] = None, "war schon bei uns (ZEBRA-Programm)"
+            print(f"  {r['name'][:30]:30} -> raus, war schon bei uns")
+
     focus, other, review = scoring.select(results, cfg)
     delivered = {r["domain"] for r in focus + other}
     for r in focus + other:
@@ -126,6 +136,14 @@ def main(argv=None):
             for d in removed:
                 sheet.pop(d, None)
         print(f"Neu-Prüfung: {len(removed)} Einträge entfernt, {len(keep)} bleiben")
+    if al_domains or al_names:  # Einträge aus früheren Läufen, die inzwischen bei uns sind
+        gone = 0
+        for sheet in master.values():
+            for d in [d for d, row in sheet.items() if alumni.matches(d, row.get("name", ""), al_domains, al_names)]:
+                sheet.pop(d)
+                gone += 1
+        if gone:
+            print(f"Gesamtliste: {gone} Einträge entfernt, die schon bei uns waren")
     for bereich, rows in (("Fokus", focus), ("Weitere", other)):
         for r in rows:
             ms.upsert(master, "startups", ms.to_row(r, bereich, scoring.primary_category(r, cfg), today))
@@ -136,7 +154,7 @@ def main(argv=None):
           f"({dropped} wegen Löschfrist entfernt)")
 
     # 4) Ausgabe: interaktiver HTML-Bericht + Excel-Gesamtliste (+ optional PDF)
-    meta = {"date": today.strftime("%d.%m.%Y"), "checked": len(results), "retention": retention, "ki": checker.status}
+    meta = {"date": today.strftime("%d.%m.%Y"), "checked": len(results), "retention": retention, "ki": checker.status, "bereits_bei_uns": al_status}
     print(checker.status)
     base = os.path.join(args.out, f"startup-scouting_{today.isoformat()}")
     html_path, xlsx_path = base + ".html", base + "_gesamtliste.xlsx"
@@ -166,7 +184,7 @@ def main(argv=None):
             review_d = {r["domain"] for r in review}
             for r in results:
                 status = "delivered" if r["domain"] in delivered else ("review" if r["domain"] in review_d else "rejected")
-                st.mark(state, r["domain"], status, today)
+                st.mark(state, r["domain"], status, today, r.get("reject_reason") or "" if status == "rejected" else "")
             st.save(run["state_file"], state)
             ms.save(master_path, master, meta)
 

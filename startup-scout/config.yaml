@@ -39,8 +39,8 @@ sources:
     - {name: "ESA BIC Startups",     url: "https://commercialisation.esa.int/wp-json/wp/v2/esa-startups?per_page=100", pages: 5}
 
   sitemaps:                # Portfolio-Profilseiten; pro Lauf wandert das gelesene Fenster weiter
-    - {name: "HTGF Portfolio",   url: "https://www.htgf.de/portfolio-sitemap.xml",  url_contains: "/portfolio/", max_pages: 100, ignore: ["htgf.de"]}
-    - {name: "HTGF Portfolio 2", url: "https://www.htgf.de/portfolio-sitemap2.xml", url_contains: "/portfolio/", max_pages: 100, ignore: ["htgf.de"]}
+    - {name: "HTGF Portfolio", streng: true,   url: "https://www.htgf.de/portfolio-sitemap.xml",  url_contains: "/portfolio/", max_pages: 100, ignore: ["htgf.de"]}
+    - {name: "HTGF Portfolio 2", streng: true, url: "https://www.htgf.de/portfolio-sitemap2.xml", url_contains: "/portfolio/", max_pages: 100, ignore: ["htgf.de"]}
 
   pages:                   # Verzeichnis-/Portfolio-/Ausgründungsseiten: externe Links = Kandidaten
     - {name: "Fraunhofer ISE Spin-offs",    url: "https://www.ise.fraunhofer.de/de/ueber-uns/spin-offs.html", status: ungetestet}
@@ -216,6 +216,16 @@ startup_check:
 # Braucht einen API-Schlüssel als GitHub-Secret (Name siehe key_env). Ohne Schlüssel läuft alles regelbasiert.
 # Funktioniert mit jedem OpenAI-kompatiblen Anbieter – nur base_url, model und Secret ändern.
 # ------------------------------------------------------------
+# ------------------------------------------------------------
+# Startups, die schon bei uns waren, nicht mehr vorschlagen.
+# Quelle: Seite "Unsere Startups" auf zebra-startups.de (WordPress-Projekte, Website steht im Kurztext).
+# Abgleich über Domain und Name. Neue Startups auf der Website werden automatisch berücksichtigt.
+# ------------------------------------------------------------
+bereits_bei_uns:
+  enabled: true
+  api: https://zebra-startups.de/wp-json/wp/v2/project
+  zusaetzlich: []          # Startups, die (noch) nicht auf der Website stehen: Domain oder Name, z. B. ["firma.de", "Firmenname"]
+
 ai:
   enabled: true
   # Groq: kostenlos, ohne Kreditkarte (console.groq.com -> API Keys). Begrenzt pro Minute/Tag,
@@ -232,6 +242,7 @@ ai:
   max_calls: 60            # Obergrenze pro Lauf (≈ 240 Firmen, ca. 25 Min.)
   confirm_review: true     # KI darf Grenzfälle aus "Prüfen" in die Liste holen
   trust_category: true     # KI-Kategorie hat Vorrang vor den Stichwort-Treffern
+  trust_phase: true        # belegte KI-Phase hat Vorrang vor den Phasen-Stichwörtern
 
 # ------------------------------------------------------------
 # Empfehlungen fürs Startup Village (oben im HTML-Bericht und in der Mail)

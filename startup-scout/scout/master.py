@@ -125,6 +125,7 @@ def save(path: str, data: dict, meta: dict):
         ("Kein Startup?", "Domain in blocklist.txt (Repo) eintragen – dann taucht sie nie wieder auf."),
         ("Datenschutz", "Nur Firmendaten und generische Firmenadressen. Intern behandeln, nicht ungefiltert weitergeben."),
         ("KI-Prüfung", meta.get("ki", "")),
+        ("Bereits bei uns", meta.get("bereits_bei_uns", "") or "Abgleich mit zebra-startups.de ausgeschaltet"),
         ("Löschfrist", f'Einträge, die länger als {meta["retention"]} Tage nicht mehr gesehen wurden, werden gelöscht.'),
     ]:
         info.append(list(line))
